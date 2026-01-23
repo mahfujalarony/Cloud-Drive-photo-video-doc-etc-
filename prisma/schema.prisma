@@ -1,0 +1,66 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+
+
+
+
+model Folder {
+  id        String   @id @default(uuid())
+  name      String
+  userId    String   // Clerk User ID
+  
+  parentId  String?
+  parent    Folder?  @relation("SubFolders", fields: [parentId], references: [id], onDelete: Cascade)
+  children  Folder[] @relation("SubFolders")
+  
+
+  files     File[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+
+  @@index([userId])
+  @@index([parentId])
+}
+
+model File {
+  id        String   @id @default(uuid())
+  name      String   
+  size      Int      
+  type      String  
+  extension String?  
+  
+  url       String   // public access url
+  azurePath String   // for delete
+  
+  userId    String   // Clerk User ID
+  
+  // Relation with Folder
+  folderId  String?
+  folder    Folder?  @relation(fields: [folderId], references: [id], onDelete: Cascade)
+
+  isStarred Boolean  @default(false) // favirate file
+  isTrashed Boolean  @default(false) // recicyle been
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // performance
+  @@index([userId])
+  @@index([folderId])
+}

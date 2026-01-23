@@ -8,6 +8,9 @@ import Navbar from '@/components/Navbar'
 import { AppSidebar } from '@/components/app-sidebar'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { SiteHeader } from '@/components/site-header'
+import { DragDropProvider } from '@/components/providers/DragDropProvider'
+import { Toaster } from 'sonner'
+
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -33,6 +36,7 @@ export default function RootLayout({
     <ClerkProvider>
       <html lang="en">
         <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+          <DragDropProvider>
           <SidebarProvider
             style={
               {
@@ -49,7 +53,8 @@ export default function RootLayout({
               </div>
             </SidebarInset>
           </SidebarProvider>
-      
+          </DragDropProvider>
+          <Toaster position="bottom-right" />
         </body>
       </html>
     </ClerkProvider>

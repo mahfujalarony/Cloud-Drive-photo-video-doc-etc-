@@ -11,7 +11,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import UploadDropdown from "./elements/UploadDropdown"
+import { UploadDropdown } from "@/components/elements/UploadDropdown"
 
 import Link from "next/link"
 
