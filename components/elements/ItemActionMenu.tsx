@@ -24,7 +24,7 @@ import {
 
 interface ActionMenuProps {
   id: string;
-  type: "file" | "folder";
+  type: "file" | "folder" | "photo";
   name: string;
 }
 
@@ -32,17 +32,22 @@ export function ItemActionMenu({ id, type, name }: ActionMenuProps) {
   const [isAlertOpen, setIsAlertOpen] = useState(false);
 
   const handleDelete = async () => {
-    toast.loading("Deleting...");
+    const toastId = toast.loading("Deleting...");
     
     let result;
-    if (type === "file") {
+    if (type === "file" || type === "photo") {
       result = await deleteFile(id);
     } else {
       result = await deleteFolder(id);
     }
 
+    toast.dismiss(toastId);
+
     if (result.success) {
       toast.success(`${type} deleted`);
+      
+      // Dispatch event to update storage info
+      window.dispatchEvent(new Event('storage-updated'))
     } else {
       toast.error("Delete failed");
     }

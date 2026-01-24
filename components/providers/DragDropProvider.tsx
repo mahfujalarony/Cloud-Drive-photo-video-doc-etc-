@@ -64,10 +64,11 @@ export function DragDropProvider({ children }: { children: React.ReactNode }) {
       const fileArray = Array.from(files)
       if (fileArray.length === 0) return
 
-      // 10MB = 10 * 1024 * 1024 bytes
+
+
       const MAX_FILE_SIZE = 10 * 1024 * 1024
+
       
-      // Check for oversized files
       const oversizedFiles = fileArray.filter(f => f.size > MAX_FILE_SIZE)
       
       if (oversizedFiles.length > 0) {
@@ -106,7 +107,7 @@ try {
     headers: { "Content-Type": "multipart/form-data" },
     maxContentLength: Infinity,
     maxBodyLength: Infinity,
-    timeout: 300000, // 5 minutes
+    timeout: 300000,
     onUploadProgress: (progressEvent) => {
       if (progressEvent.total) {
         const percentCompleted = Math.round(
@@ -142,6 +143,9 @@ try {
       if (successCount > 0) {
         toast.success(`${successCount} file(s) uploaded successfully`)
         router.refresh()
+        
+        // Dispatch event to update storage info
+        window.dispatchEvent(new Event('storage-updated'))
       }
 
       // Auto close after 3 seconds

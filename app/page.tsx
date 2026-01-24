@@ -6,6 +6,8 @@ import { FileList } from "@/components/elements/FileList"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { IconPhoto, IconVideo, IconMusic, IconFileText, IconFiles } from "@tabler/icons-react"
 import { PhotoGallery } from '@/components/elements/PhotoGallery'
+import { ItemActionMenu } from '@/components/elements/ItemActionMenu'
+
 
 const page = async () => {
   const { userId } = await auth();
@@ -55,19 +57,19 @@ const page = async () => {
       <Tabs defaultValue="photos" className="w-full">
         <TabsList className="grid w-full grid-cols-5 mb-8">
           <TabsTrigger value="photos" className="flex items-center gap-2">
-            <IconPhoto className="size-4" /> Photos ({photos.length})
+            <IconPhoto className="size-4" /> <span className='hidden md:block'>Photos</span> ({photos.length})
           </TabsTrigger>
           <TabsTrigger value="videos" className="flex items-center gap-2">
-            <IconVideo className="size-4" /> Videos ({videos.length})
+            <IconVideo className="size-4" /> <span className='hidden md:block'>Videos</span> ({videos.length})
           </TabsTrigger>
           <TabsTrigger value="music" className="flex items-center gap-2">
-            <IconMusic className="size-4" /> Music ({audio.length})
+            <IconMusic className="size-4" /> <span className='hidden md:block'>Music</span> ({audio.length})
           </TabsTrigger>
           <TabsTrigger value="documents" className="flex items-center gap-2">
-            <IconFileText className="size-4" /> Docs ({docs.length})
+            <IconFileText className="size-4" />  <span className='hidden md:block'>Docs</span> ({docs.length})
           </TabsTrigger>
           <TabsTrigger value="others" className="flex items-center gap-2">
-            <IconFiles className="size-4" /> Others ({others.length})
+            <IconFiles className="size-4" /> <span className='hidden md:block'>Others</span> ({others.length})
           </TabsTrigger>
         </TabsList>
 

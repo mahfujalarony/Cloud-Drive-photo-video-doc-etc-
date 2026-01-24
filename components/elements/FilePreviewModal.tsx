@@ -5,8 +5,7 @@ import React, { useEffect, useState } from "react"
 import { PhotoProvider, PhotoView } from 'react-photo-view';
 import 'react-photo-view/dist/react-photo-view.css';
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
-import { IconLoader2, IconAlertCircle } from "@tabler/icons-react"
+import { IconLoader2, IconAlertCircle, IconX } from "@tabler/icons-react"
 import { getFileUrl } from "@/actions/file-actions"
 import VideoPlayer from "../preview/VideoPreview"
 
@@ -28,7 +27,7 @@ export function FilePreviewModal({ isOpen, onClose, fileId }: FilePreviewModalPr
         setError("");
         const res = await getFileUrl(fileId);
         
-        if (res.success && res.url) {
+        if ('success' in res && res.success && res.url) {
           setFileData({ url: res.url, type: res.type || "", name: res.name || "" });
         } else {
           setError("Failed to load file");
@@ -41,13 +40,29 @@ export function FilePreviewModal({ isOpen, onClose, fileId }: FilePreviewModalPr
     }
   }, [isOpen, fileId]);
 
+  // Close on Escape key
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    
+    if (isOpen) {
+      window.addEventListener('keydown', handleEscape);
+      document.body.style.overflow = 'hidden';
+    }
+    
+    return () => {
+      window.removeEventListener('keydown', handleEscape);
+      document.body.style.overflow = 'unset';
+    };
+  }, [isOpen, onClose]);
+
   const renderContent = () => {
     if (loading) return <div className="flex justify-center p-10"><IconLoader2 className="animate-spin size-10 text-blue-500" /></div>;
     if (error) return <div className="flex flex-col items-center p-10 text-red-500"><IconAlertCircle className="size-10 mb-2" /><p>{error}</p></div>;
     if (!fileData) return null;
 
     const { type, url, name } = fileData;
-
 
     if (type.startsWith("image/")) {
         return (
@@ -57,7 +72,7 @@ export function FilePreviewModal({ isOpen, onClose, fileId }: FilePreviewModalPr
                 <img 
                   src={url} 
                   alt={name} 
-                  className="max-h-[70vh] w-auto object-contain hover:scale-105 transition-transform duration-300" 
+                  className="max-h-[80vh] w-auto object-contain hover:scale-105 transition-transform duration-300" 
                 />
               </PhotoView>
             </div>
@@ -66,11 +81,13 @@ export function FilePreviewModal({ isOpen, onClose, fileId }: FilePreviewModalPr
         );
     }
 
-
     if (type.startsWith("video/")) {
-        return <VideoPlayer src={url} />;
+        return (
+          <div className="w-full">
+            <VideoPlayer src={url} />
+          </div>
+        );
     }
-
 
     if (type.startsWith("audio/")) {
       return (
@@ -86,7 +103,7 @@ export function FilePreviewModal({ isOpen, onClose, fileId }: FilePreviewModalPr
     }
 
     if (type === "application/pdf") {
-      return <iframe src={url} className="w-full h-[70vh] rounded-lg border-none" />;
+      return <iframe src={url} className="w-full h-[80vh] rounded-lg border-none" />;
     }
 
     if (
@@ -95,7 +112,7 @@ export function FilePreviewModal({ isOpen, onClose, fileId }: FilePreviewModalPr
         type.includes("officedocument")
       ) {
       const encodedUrl = encodeURIComponent(url);
-      return <iframe src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodedUrl}`} className="w-full h-[70vh] rounded-lg border-none" />;
+      return <iframe src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodedUrl}`} className="w-full h-[80vh] rounded-lg border-none" />;
     }
 
     return (
@@ -106,18 +123,50 @@ export function FilePreviewModal({ isOpen, onClose, fileId }: FilePreviewModalPr
     );
   };
 
+  if (!isOpen) return null;
+
+  const isVideo = fileData?.type.startsWith("video/");
+
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-4xl w-full p-0 overflow-hidden bg-background" aria-describedby="preview-desc">
-        <DialogHeader className="px-6 py-4 border-b">
-          <DialogTitle className="truncate pr-8">{fileData?.name || "File Preview"}</DialogTitle>
-          <DialogDescription id="preview-desc" className="sr-only">Preview of file</DialogDescription>
-        </DialogHeader>
-        
-        <div className="p-6">
-          {renderContent()}
+    <>
+      {/* Backdrop */}
+      <div 
+        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 animate-in fade-in duration-200"
+        onClick={onClose}
+      />
+
+      {/* Modal */}
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+        <div 
+          className={`
+            ${isVideo ? 'max-w-7xl w-full' : 'max-w-4xl w-full'}
+            bg-background rounded-2xl shadow-2xl 
+            pointer-events-auto
+            animate-in zoom-in-95 duration-200
+            flex flex-col
+            max-h-[95vh]
+          `}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between px-6 py-4 border-b shrink-0">
+            <h2 className="text-lg font-semibold truncate pr-8">
+              {fileData?.name || "File Preview"}
+            </h2>
+            <button
+              onClick={onClose}
+              className="size-8 rounded-full hover:bg-muted flex items-center justify-center transition-colors"
+            >
+              <IconX className="size-5" />
+            </button>
+          </div>
+
+          {/* Content */}
+          <div className="overflow-auto p-6">
+            {renderContent()}
+          </div>
         </div>
-      </DialogContent>
-    </Dialog>
-  )
+      </div>
+    </>
+  );
 }

@@ -2,8 +2,9 @@
 
 import { auth } from "@clerk/nextjs/server";
 import  prisma  from "@/lib/prisma";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, unstable_cache } from "next/cache";
 import { BlobSASPermissions, BlobServiceClient } from "@azure/storage-blob";
+
 
 export async function uploadFile(formData: FormData) {
   const { userId } = await auth();
@@ -67,9 +68,7 @@ export async function uploadFile(formData: FormData) {
   }
 }
 
-
-export async function getFileUrl(fileId: string) {
-  const { userId } = await auth();
+const getCachedFileUrl = unstable_cache(async function getFileUrl(fileId: string, userId: string) {
   if (!userId) return { error: "Unauthorized" };
 
   try {
@@ -100,4 +99,37 @@ export async function getFileUrl(fileId: string) {
     console.error("SAS Error:", error);
     return { error: "Failed to generate link" };
   }
+},
+['file-url'],
+{ revalidate: 300, tags: ['file-url'] }
+);
+
+export async function getFileUrl(fileId: string) {
+  const { userId } = await auth();
+  if (!userId) return { error: "Unauthorized" };
+
+  return getCachedFileUrl(fileId, userId);
+}
+
+
+
+
+
+export async function getUserTotalSize() {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+
+
+
+  const result = await prisma.file.aggregate({
+    where: {
+      userId: userId,
+      isTrashed: false, 
+    },
+    _sum: {
+      size: true,
+    },
+  });
+
+  return result._sum?.size || 0;
 }

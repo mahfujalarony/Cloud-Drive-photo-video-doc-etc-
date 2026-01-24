@@ -5,6 +5,7 @@ import { PhotoProvider, PhotoView } from 'react-photo-view'
 import 'react-photo-view/dist/react-photo-view.css'
 import { IconLoader2, IconPhotoOff } from '@tabler/icons-react'
 import { getFileUrl } from '@/actions/file-actions' 
+import { ItemActionMenu } from './ItemActionMenu'
 
 interface PhotoGalleryProps {
   photos: any[]; 
@@ -21,7 +22,7 @@ export function PhotoGallery({ photos }: PhotoGalleryProps) {
  
       const promises = photos.map(async (photo) => {
         const res = await getFileUrl(photo.id);
-        if (res.success && res.url) {
+        if ('success' in res && res.success && res.url) {
           return { ...photo, src: res.url };
         }
         return null;
@@ -82,6 +83,13 @@ export function PhotoGallery({ photos }: PhotoGalleryProps) {
                  </p>
               </div>
 
+
+              <div 
+                className="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <ItemActionMenu id={item.id} type="photo" name={item.name} />
+              </div>
             </div>
           </PhotoView>
         ))}

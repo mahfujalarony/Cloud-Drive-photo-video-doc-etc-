@@ -27,7 +27,7 @@ export function FileCard({ file, onPreview }: FileCardProps) {
       
       <div className="text-center w-full">
         <p className="font-medium truncate text-sm" title={file.name}>
-          {file.name}
+          {file.name.length > 20 ? file.name.slice(0, 17) + '...' : file.name}
         </p>
         <p className="text-[10px] text-muted-foreground mt-1">
           {(file.size / 1024 / 1024).toFixed(2)} MB
@@ -38,7 +38,7 @@ export function FileCard({ file, onPreview }: FileCardProps) {
         className="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity"
         onClick={(e) => e.stopPropagation()} 
       >
-        <ItemActionMenu id={file.id} type="file" name={file.name} />
+        <ItemActionMenu id={file.id} type="file" name={file.name.length > 20 ? file.name.slice(0, 17) + '...' : file.name} />
       </div>
     </div>
   )

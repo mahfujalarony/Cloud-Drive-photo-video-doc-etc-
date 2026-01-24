@@ -39,9 +39,7 @@ const DashboardPage = async () => {
   return (
     <div className="p-6 space-y-8">
       
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">My Drive</h1>
-      </div>
+
 
       {/* --- FOLDERS SECTION --- */}
       <div>
@@ -90,6 +88,10 @@ const DashboardPage = async () => {
           </div>
         )}
       </div>
+
+        <h2 className="text-sm font-medium text-muted-foreground mb-4 uppercase tracking-wider">
+          Files
+        </h2>
 
       {/* --- FILES SECTION --- */}
       <FileList files={files} />

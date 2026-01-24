@@ -4,6 +4,8 @@ import { auth } from "@clerk/nextjs/server";
 import prisma from "../lib/prisma"; 
 import { revalidatePath } from "next/cache";
 
+
+
 export async function createFolder(formData: FormData) {
   const { userId } = await auth();
 
@@ -12,6 +14,8 @@ export async function createFolder(formData: FormData) {
   }
 
   const name = formData.get("name") as string;
+
+
   const parentId = formData.get("parentId") as string;
 
   if (!name) {

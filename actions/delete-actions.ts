@@ -19,6 +19,8 @@ async function deleteFromAzure(azurePath: string) {
 
     const blockBlobClient = containerClient.getBlockBlobClient(azurePath);
     await blockBlobClient.deleteIfExists();
+
+   
   } catch (error: any) {
   
     if (error.code !== 'ContainerNotFound' && error.code !== 'BlobNotFound') {
