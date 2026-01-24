@@ -4,11 +4,8 @@ import {
 } from '@clerk/nextjs'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
-import Navbar from '@/components/Navbar'
-import { AppSidebar } from '@/components/app-sidebar'
-import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
-import { SiteHeader } from '@/components/site-header'
 import { DragDropProvider } from '@/components/providers/DragDropProvider'
+import { ConditionalLayout } from '@/components/ConditionalLayout'
 import { Toaster } from 'sonner'
 
 
@@ -37,22 +34,9 @@ export default function RootLayout({
       <html lang="en">
         <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
           <DragDropProvider>
-          <SidebarProvider
-            style={
-              {
-                "--sidebar-width": "calc(var(--spacing) * 72)",
-                "--header-height": "calc(var(--spacing) * 12)",
-              } as React.CSSProperties
-            }
-          >
-          <AppSidebar variant="inset" />
-            <SidebarInset>
-              <SiteHeader />
-              <div className='px-6 py-2'>
-                {children}
-              </div>
-            </SidebarInset>
-          </SidebarProvider>
+            <ConditionalLayout>
+              {children}
+            </ConditionalLayout>
           </DragDropProvider>
           <Toaster position="bottom-right" />
         </body>
